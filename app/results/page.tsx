@@ -1,0 +1,6 @@
+import type { Metadata } from "next";
+import { Award, ShieldCheck } from "lucide-react";
+import { PublicHero } from "@/components/public-hero";
+
+export const metadata: Metadata = { title: "Results & Student Achievements", description: "Verified CCI student achievements and result announcements." };
+export default function ResultsPage() { return <><PublicHero eyebrow="RESULTS & ACHIEVEMENTS" title="Every result deserves to be real." description="Student achievements matter. CCI will publish verified results and student stories here once the relevant details and permissions are confirmed." tag="VERIFIED UPDATES ONLY" /><section className="content-section"><div className="container"><div className="empty-state"><Award size={31} /><h3>Verified results will be shared here.</h3><p>We are not displaying unverified ranks, selection counts or score claims. Check back when official student results have been submitted and approved for publication.</p></div><div style={{ maxWidth: 760, margin: "28px auto 0", display: "flex", alignItems: "flex-start", gap: 11, color: "#758096", fontSize: 10, lineHeight: 1.7 }}><ShieldCheck color="#315cff" size={18} /> Each published achievement should include a verifiable examination/session reference and student or guardian consent.</div></div></section></>; }

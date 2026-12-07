@@ -1,0 +1,7 @@
+import { requireUser } from "@/lib/auth";
+export const metadata = { title: "My Profile" };
+export default async function ProfilePage() {
+  const { supabase, user } = await requireUser();
+  const { data: profile } = await supabase.from("profiles").select("full_name, phone, role, created_at").eq("id", user.id).maybeSingle();
+  return <><div className="portal-heading"><div><span className="eyebrow"><i />ACCOUNT DETAILS</span><h1>My profile</h1><p>Basic details associated with your CCI learning account.</p></div></div><div className="portal-card" style={{ maxWidth: 650 }}><div className="portal-list"><div className="portal-list-item"><div><strong>Full name</strong><br /><span>{profile?.full_name || user.user_metadata?.full_name || "Not added"}</span></div></div><div className="portal-list-item"><div><strong>Email address</strong><br /><span>{user.email}</span></div></div><div className="portal-list-item"><div><strong>Mobile number</strong><br /><span>{profile?.phone || "Not added"}</span></div></div><div className="portal-list-item"><div><strong>Account role</strong><br /><span>{profile?.role || "student"}</span></div></div><div className="portal-list-item"><div><strong>Member since</strong><br /><span>{new Date(profile?.created_at || user.created_at).toLocaleDateString("en-IN")}</span></div></div></div><p className="portal-alert" style={{ marginTop: 18 }}>For changes to your name, mobile number or course enrolment, contact the institute administrator.</p></div></>;
+}

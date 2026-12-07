@@ -1,0 +1,6 @@
+import type { Metadata } from "next";
+import { PublicHero } from "@/components/public-hero";
+import { SectionHeading } from "@/components/section-heading";
+
+export const metadata: Metadata = { title: "Faculty & Mentors", description: "Meet the team at Colossal Career Institute, Kota." };
+export default function FacultyPage() { return <><PublicHero eyebrow="FACULTY & MENTORS" title="The people who make learning personal." description="A strong learning experience starts with the right guidance. CCI is preparing its subject-wise faculty directory with verified profiles and credentials." tag="PROFILES BEING VERIFIED" /><section className="content-section"><div className="container"><SectionHeading eyebrow="MEET THE TEAM" title="Verified profiles, not placeholder promises." description="Faculty names, subjects, qualifications and teaching experience will be published after confirmation by the institute." /><div className="placeholder-panel" style={{ marginTop: 32, maxWidth: 700 }}><h3>Faculty directory in progress</h3><p>The institute has not yet supplied the complete faculty roster. For current subject-wise faculty and batch details, please contact the CCI team directly.</p><a href="tel:+918279292517" className="button button-primary">Call +91 82792 92517</a></div></div></section></>; }
