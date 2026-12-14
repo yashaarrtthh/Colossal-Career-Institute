@@ -616,3 +616,215 @@ img { max-width: 100%; }
 .doubt-grid { grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
 .portal-open-test { white-space: nowrap; }
 @media (max-width: 900px) { .doubt-grid { grid-template-columns: 1fr; } }
+
+/* =========================================
+   CCI ADMIN FORMS — UI IMPROVEMENT
+   ========================================= */
+
+.admin-create {
+  overflow: hidden;
+  border: 1px solid #e1e7f0;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgba(16, 27, 61, 0.045);
+}
+
+.admin-create summary {
+  min-height: 58px;
+  padding: 17px 20px;
+  font-size: 12px;
+  font-weight: 850;
+  transition: background .2s ease;
+}
+
+.admin-create summary:hover {
+  background: #f7f9ff;
+}
+
+.admin-create-form {
+  padding: 24px;
+  background: #fff;
+}
+
+.admin-create-form .form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.admin-create-form .form-grid > label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  color: #34415b;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.admin-create-form .form-grid > .form-full {
+  grid-column: 1 / -1;
+}
+
+.admin-create-form input:not([type="checkbox"]),
+.admin-create-form select,
+.admin-create-form textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 12px 14px;
+  border: 1px solid #dce3ee;
+  border-radius: 8px;
+  outline: none;
+  background: #fbfcff;
+  color: #172033;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+
+.admin-create-form textarea {
+  min-height: 105px;
+  resize: vertical;
+}
+
+.admin-create-form input::placeholder,
+.admin-create-form textarea::placeholder {
+  color: #a0a9b8;
+}
+
+.admin-create-form input:focus,
+.admin-create-form select:focus,
+.admin-create-form textarea:focus {
+  border-color: #315cff;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(49, 92, 255, .10);
+}
+
+.admin-create-form .admin-checkbox {
+  min-height: 44px;
+  width: fit-content;
+  padding: 10px 14px;
+  border: 1px solid #e5eaf2;
+  border-radius: 8px;
+  background: #f8faff;
+  color: #34415b;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.admin-create-form .admin-checkbox input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #315cff;
+}
+
+.admin-create-form > .button {
+  min-height: 45px;
+  margin-top: 22px;
+  padding: 0 22px;
+  border-radius: 8px;
+  font-size: 11px;
+}
+
+.admin-create-form .form-error,
+.admin-create-form .form-notice {
+  margin: 16px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.admin-create-form .form-error {
+  color: #c13c44;
+}
+
+.admin-create-form .form-notice {
+  color: #287a49;
+}
+
+/* Better question JSON field until MCQ builder is added */
+.admin-create-form textarea[placeholder*="correctOptionIndex"] {
+  min-height: 190px;
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* Admin tables and actions */
+.admin-row-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.admin-row-action button:hover,
+.admin-row-action select:hover {
+  border-color: #315cff;
+  background: #f4f6ff;
+}
+
+/* Mobile admin forms */
+@media (max-width: 680px) {
+  .admin-create-form {
+    padding: 17px;
+  }
+
+  .admin-create-form .form-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .admin-create-form .form-grid > .form-full {
+    grid-column: auto;
+  }
+
+  .admin-create-form > .button {
+    width: 100%;
+  }
+}
+
+/* Subjective test answer field */
+
+.subjective-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.subjective-answer label {
+  color: #34415b;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.subjective-answer textarea {
+  width: 100%;
+  min-height: 140px;
+  padding: 14px;
+  border: 1px solid #dce3ee;
+  border-radius: 10px;
+  background: #fbfcff;
+  color: #172033;
+  font-size: 13px;
+  line-height: 1.7;
+  resize: vertical;
+  outline: none;
+}
+
+.subjective-answer textarea:focus {
+  border-color: #315cff;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(49, 92, 255, .10);
+}
+
+.subjective-answer small {
+  color: #8490a3;
+  font-size: 11px;
+}

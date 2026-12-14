@@ -9,7 +9,22 @@ const allowed: Record<string, string[]> = {
   faculty: ["full_name", "subject", "qualification", "experience_years", "bio", "photo_url", "published"],
   lectures: ["course_id", "title", "description", "video_url", "live_url", "starts_at", "duration_minutes", "published"],
   study_materials: ["course_id", "title", "description", "file_url", "storage_path", "file_type", "published"],
-  tests: ["course_id", "title", "description", "starts_at", "duration_minutes", "max_score", "questions", "published"],
+  
+tests: [
+  "course_id",
+  "title",
+  "description",
+  "starts_at",
+  "duration_minutes",
+  "max_score",
+  "questions",
+  "published",
+  "test_type",
+  "exam_type",
+  "subject",
+  "marking_scheme",
+],
+
   announcements: ["title", "body", "published", "published_at"],
   enquiries: ["status", "assigned_to", "follow_up_at"],
   enrollments: ["student_id", "course_id", "status", "progress"],
