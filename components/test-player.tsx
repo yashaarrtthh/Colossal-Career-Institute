@@ -14,6 +14,7 @@ import {
 type Question = {
   id: string;
   prompt: string;
+  image_url?: string | null;
   options?: string[];
   marks: number;
 };
@@ -253,7 +254,26 @@ export function TestPlayer() {
             </small>
           </div>
 
-          <h3>{question.prompt}</h3>
+          {question.prompt && <h3>{question.prompt}</h3>}
+
+          {question.image_url && (
+            <div className="test-question-image">
+              <img
+                src={question.image_url}
+                alt={`Question ${index + 1}`}
+                style={{
+                  display: "block",
+                  maxWidth: "100%",
+                  width: "auto",
+                  maxHeight: "500px",
+                  height: "auto",
+                  objectFit: "contain",
+                  margin: "16px 0",
+                  borderRadius: "8px",
+                }}
+              />
+            </div>
+          )}
 
           {isObjective ? (
             <div className="test-options">

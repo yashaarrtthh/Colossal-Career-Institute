@@ -13,6 +13,7 @@ type StoredQuestion = {
   options?: string[];
   marks?: number;
   correctOptionIndex?: number;
+  image_path?: string;
 };
 
 type MarkingScheme = {
@@ -58,16 +59,36 @@ export async function GET(
     ? (data.questions as StoredQuestion[])
     : [];
 
-  // Never expose correct answers to students.
-  const safeQuestions = questions.map((question) => ({
-    id: question.id,
-    prompt: question.prompt,
-    options:
-      data.test_type === "objective"
-        ? question.options ?? []
-        : undefined,
-    marks: question.marks ?? 1,
-  }));
+  // Generate short-lived URLs for images in the private bucket.
+  const safeQuestions = await Promise.all(
+    questions.map(async (question) => {
+      let image_url: string | null = null;
+
+      if (question.image_path) {
+        const { data: imageData, error: imageError } =
+          await supabase.storage
+            .from("cci-test-images")
+            .createSignedUrl(question.image_path, 3600);
+
+        if (imageError) {
+          console.error("Question image URL failed:", imageError.message);
+        } else {
+          image_url = imageData?.signedUrl ?? null;
+        }
+      }
+
+      return {
+        id: question.id,
+        prompt: question.prompt,
+        image_url: image_url,
+        options:
+          data.test_type === "objective"
+            ? question.options ?? []
+            : undefined,
+        marks: question.marks ?? 1,
+      };
+    })
+  );
 
   return NextResponse.json({
     test: {
@@ -125,9 +146,7 @@ export async function POST(
 
   const { data: test, error: testError } = await supabase
     .from("tests")
-    .select(
-      "id, questions, published, test_type, marking_scheme, max_score"
-    )
+    .select("id, questions, published, test_type, marking_scheme, max_score")
     .eq("id", testId)
     .single();
 
@@ -150,9 +169,7 @@ export async function POST(
   }
 
   const answers = parsed.data.answers;
-  const questionIds = new Set(
-    questions.map((question) => question.id)
-  );
+  const questionIds = new Set(questions.map((question) => question.id));
 
   if (Object.keys(answers).some((id) => !questionIds.has(id))) {
     return NextResponse.json(
@@ -180,12 +197,7 @@ export async function POST(
     for (const question of questions) {
       const answer = answers[question.id];
 
-      // Unattempted questions receive zero.
-      if (
-        answer === undefined ||
-        answer === null ||
-        answer === ""
-      ) {
+      if (answer === undefined || answer === null || answer === "") {
         continue;
       }
 
@@ -220,7 +232,6 @@ export async function POST(
       }
     }
   } else {
-    // Subjective answers are stored for teacher evaluation.
     for (const [questionId, answer] of Object.entries(answers)) {
       if (typeof answer !== "string") {
         return NextResponse.json(
@@ -231,7 +242,6 @@ export async function POST(
     }
   }
 
-  // Check the student's previous attempts.
   const { count, error: countError } = await supabase
     .from("test_attempts")
     .select("id", { count: "exact", head: true })
