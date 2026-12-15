@@ -169,7 +169,7 @@ export function AdminEvaluationForm({
                 overflowWrap: "anywhere",
               }}
             >
-              <span className="portal-muted">Student's answer</span>
+              <span className="portal-muted">Student&apos;s answer</span>
               <p style={{ marginBottom: 0 }}>
                 {typeof answer === "string" && answer.trim()
                   ? answer

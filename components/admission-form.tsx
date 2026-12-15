@@ -49,7 +49,7 @@ export function AdmissionForm({ compact = false }: { compact?: boolean }) {
       <label>Current class <select value={form.classLevel} onChange={(e) => update("classLevel", e.target.value)}><option value="9">Class 9</option><option value="10">Class 10</option><option value="11">Class 11</option><option value="12">Class 12</option><option value="Other">Other</option></select></label>
       <label>Target exam / goal <select value={form.targetExam} onChange={(e) => update("targetExam", e.target.value)}><option>JEE Main & Advanced</option><option>NEET UG</option><option>Foundation</option><option>School academics</option><option>Not sure yet</option></select></label>
       <label className="form-full">Preferred learning mode <select value={form.learningMode} onChange={(e) => update("learningMode", e.target.value)}><option>Offline</option><option>Online</option><option>Either / need guidance</option></select></label>
-      <label className="form-full">Anything you'd like us to know? <textarea rows={compact ? 3 : 4} value={form.message} onChange={(e) => update("message", e.target.value)} placeholder="Share your questions, preferred timing or learning goals…" /></label>
+      <label className="form-full">Anything you&apos;d like us to know? <textarea rows={compact ? 3 : 4} value={form.message} onChange={(e) => update("message", e.target.value)} placeholder="Share your questions, preferred timing or learning goals…" /></label>
       <label className="honeypot" aria-hidden="true">Website <input tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => update("website", e.target.value)} /></label>
     </div>
     {status === "error" && <p className="form-error" role="alert">{error}</p>}

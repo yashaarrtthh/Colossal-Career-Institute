@@ -47,6 +47,8 @@ export async function POST(
       .select(`
         id,
         test_id,
+        status,
+        submitted_at,
         tests!inner (
           questions,
           test_type
@@ -70,6 +72,13 @@ export async function POST(
       return NextResponse.json(
         { error: "Only subjective submissions can be evaluated here." },
         { status: 400 }
+      );
+    }
+
+    if (attempt.status !== "submitted" || !attempt.submitted_at) {
+      return NextResponse.json(
+        { error: "Only submitted subjective attempts can be evaluated." },
+        { status: 409 }
       );
     }
 

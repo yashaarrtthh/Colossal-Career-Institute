@@ -15,6 +15,7 @@ import {
   UserRound,
   Award,
   ClipboardCheck,
+  Activity,
 } from "lucide-react";
 import { SignOutButton } from "@/components/signout-button";
 
@@ -40,6 +41,7 @@ const adminLinks = [
   ["Materials", "/admin/materials", FileText],
   ["Tests", "/admin/tests", ClipboardList],
   ["Evaluations", "/admin/evaluations", ClipboardCheck],
+  ["Exam monitoring", "/admin/monitoring", Activity],
   ["Doubts", "/admin/doubts", MessageSquareText],
   ["Announcements", "/admin/announcements", Megaphone],
   ["Settings", "/admin/settings", Settings],

@@ -106,7 +106,7 @@ export default async function EvaluationReviewPage({
           <h1>Evaluate submission</h1>
 
           <p>
-            Review answers and publish the student's final result.
+            Review answers and publish the student&apos;s final result.
           </p>
         </div>
       </div>

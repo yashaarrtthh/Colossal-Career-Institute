@@ -72,6 +72,29 @@ const resources: Record<
   },
 };
 
+type PortalRow = {
+  id: string;
+  title?: string | null;
+  description?: string | null;
+  progress?: number | null;
+  status?: string | null;
+  duration_minutes?: number | null;
+  video_url?: string | null;
+  live_url?: string | null;
+  file_url?: string | null;
+  score?: number | null;
+  max_score?: number | null;
+  submitted_at?: string | null;
+  attempt_number?: number | null;
+  evaluation_status?: "pending" | "evaluated" | null;
+  feedback?: string | null;
+  evaluated_at?: string | null;
+  automatic_submission?: boolean | null;
+  automatic_submission_reason?: "deadline" | "violation" | null;
+  courses?: { title?: string | null; slug?: string | null }[] | null;
+  tests?: { title?: string | null }[] | null;
+};
+
 export async function PortalResource({
   resource,
 }: {
@@ -82,7 +105,7 @@ export async function PortalResource({
 
   const { supabase, user } = await requireUser();
 
-  let rows: any[] = [];
+  let rows: PortalRow[] = [];
 
   if (resource === "courses") {
     const { data } = await supabase
@@ -129,9 +152,11 @@ export async function PortalResource({
     const { data, error } = await supabase
       .from("test_attempts")
       .select(
-        "id, score, max_score, submitted_at, attempt_number, evaluation_status, feedback, evaluated_at, tests(title)"
+        "id, score, max_score, submitted_at, attempt_number, evaluation_status, feedback, evaluated_at, automatic_submission, automatic_submission_reason, tests(title)"
       )
       .eq("student_id", user.id)
+      .eq("status", "submitted")
+      .not("submitted_at", "is", null)
       .order("submitted_at", { ascending: false })
       .limit(100);
 
@@ -171,8 +196,8 @@ export async function PortalResource({
                 <div className="portal-list-item" key={row.id}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <strong>
-                      {row.courses?.title ||
-                        row.tests?.title ||
+                      {row.courses?.[0]?.title ||
+                        row.tests?.[0]?.title ||
                         row.title ||
                         "Learning item"}
                     </strong>
@@ -187,6 +212,8 @@ export async function PortalResource({
                           {isPending
                             ? "Evaluation pending"
                             : `Score: ${row.score ?? "—"} / ${row.max_score ?? "—"}`}
+                          {row.automatic_submission &&
+                            ` · Automatically submitted (${row.automatic_submission_reason === "violation" ? "exam rule" : "time limit"})`}
                         </>
                       ) : (
                         row.description ||
@@ -286,7 +313,7 @@ export async function PortalResource({
                   {resource === "lectures" &&
                     (row.live_url || row.video_url) && (
                       <a
-                        href={row.live_url || row.video_url}
+                        href={row.live_url ?? row.video_url ?? undefined}
                         target="_blank"
                         rel="noreferrer"
                         aria-label={

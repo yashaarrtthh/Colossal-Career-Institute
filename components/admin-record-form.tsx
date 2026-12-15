@@ -19,6 +19,7 @@ type Question = {
   options: string[];
   correctOptionIndex: number;
   marks: number;
+  image_path?: string;
 };
 
 const configs: Record<string, { title: string; fields: Field[] }> = {
@@ -110,6 +111,9 @@ export function AdminRecordForm({ section }: { section: string }) {
   const [answerFormat, setAnswerFormat] = useState("both");
   const [positiveMarks, setPositiveMarks] = useState("4");
   const [negativeMarks, setNegativeMarks] = useState("1");
+  const [endTime, setEndTime] = useState("");
+  const [attemptLimit, setAttemptLimit] = useState("1");
+  const [settings, setSettings] = useState({ randomize_questions: false, randomize_options: false, require_fullscreen: false, warning_threshold: "3", violation_action: "record" });
   const [questions, setQuestions] = useState<Question[]>([
     {
       id: "q1",
@@ -149,6 +153,16 @@ export function AdminRecordForm({ section }: { section: string }) {
 
   function removeQuestion(index: number) {
     setQuestions((current) => current.filter((_, i) => i !== index));
+  }
+
+  async function uploadQuestionImage(index: number, file: File | undefined) {
+    if (!file) return;
+    setError("");
+    const form = new FormData(); form.set("file", file);
+    const response = await fetch("/api/admin/test-images", { method: "POST", body: form });
+    const data = await response.json();
+    if (!response.ok) { setError(data.error || "Image upload failed."); return; }
+    updateQuestion(index, { image_path: data.path });
   }
 
   const maxScore =
@@ -201,6 +215,8 @@ export function AdminRecordForm({ section }: { section: string }) {
             negative_marks: Number(negativeMarks),
             answer_format: answerFormat,
           },
+          attempt_limit: Number(attemptLimit || 1),
+          exam_settings: { ...settings, warning_threshold: Number(settings.warning_threshold), auto_submit: true, allow_resume: true },
           questions: questions.map((q) =>
             testType === "objective"
               ? q
@@ -215,6 +231,11 @@ export function AdminRecordForm({ section }: { section: string }) {
 
         if (values.starts_at) {
           payload.starts_at = new Date(String(values.starts_at)).toISOString();
+        }
+        if (endTime) {
+          const end = new Date(endTime);
+          if (Number.isNaN(end.getTime()) || (values.starts_at && end <= new Date(String(values.starts_at)))) throw new Error("End time must be later than the start time.");
+          payload.ends_at = end.toISOString();
         }
 
         if (values.course_id) {
@@ -373,6 +394,16 @@ export function AdminRecordForm({ section }: { section: string }) {
                 />
               </label>
 
+              <label className="block text-sm font-bold text-slate-700">
+                End time (optional)
+                <input type="datetime-local" className={inputClass} value={endTime} onChange={(e) => setEndTime(e.target.value)} />
+              </label>
+
+              <label className="block text-sm font-bold text-slate-700">
+                Maximum attempts
+                <input min="1" type="number" className={inputClass} value={attemptLimit} onChange={(e) => setAttemptLimit(e.target.value)} />
+              </label>
+
               <label className="flex items-center gap-3 pt-6 text-sm font-bold text-slate-700">
                 <input
                   type="checkbox"
@@ -428,6 +459,15 @@ export function AdminRecordForm({ section }: { section: string }) {
                     </select>
                   </label>
                 )}
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 p-5">
+              <h3 className="mb-4 text-base font-extrabold text-slate-900">03. Security and attempt policy</h3>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {([['randomize_questions', 'Randomize questions per student'], ['randomize_options', 'Randomize MCQ options'], ['require_fullscreen', 'Require fullscreen before test']] as const).map(([key, label]) => <label key={key} className="flex items-center gap-2 text-sm font-bold text-slate-700"><input type="checkbox" checked={settings[key]} onChange={(e) => setSettings((current) => ({ ...current, [key]: e.target.checked }))} />{label}</label>)}
+                <label className="text-sm font-bold text-slate-700">Warning threshold<input min="1" type="number" className={inputClass} value={settings.warning_threshold} onChange={(e) => setSettings((current) => ({ ...current, warning_threshold: e.target.value }))} /></label>
+                <label className="text-sm font-bold text-slate-700">At threshold<select className={inputClass} value={settings.violation_action} onChange={(e) => setSettings((current) => ({ ...current, violation_action: e.target.value }))}><option value="record">Record only</option><option value="warn">Warn student</option><option value="submit">Automatically submit</option></select></label>
               </div>
             </div>
 
@@ -533,6 +573,8 @@ export function AdminRecordForm({ section }: { section: string }) {
                         placeholder="Enter your question..."
                       />
                     </label>
+
+                    <label className="mt-4 block text-sm font-bold text-slate-700">Question image (JPEG, PNG or WebP; max 5 MB)<input type="file" accept="image/jpeg,image/png,image/webp" className="mt-2 block text-sm" onChange={(e) => void uploadQuestionImage(index, e.target.files?.[0])} />{question.image_path && <small className="mt-1 block text-emerald-700">Image uploaded. Choose a new file to replace it.</small>}</label>
 
                     {testType === "objective" && (
                       <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">

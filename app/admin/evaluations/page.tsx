@@ -8,6 +8,17 @@ import {
   FileText,
 } from "lucide-react";
 
+type EvaluationRow = {
+  id: string;
+  test_id: string;
+  student_id: string;
+  submitted_at: string | null;
+  attempt_number: number;
+  evaluation_status: "pending" | "evaluated";
+  tests?: { id: string; title: string; subject: string | null };
+  profiles?: { id: string; full_name: string | null; email: string | null };
+};
+
 export default async function EvaluationsPage() {
   const { supabase } = await requireAdmin();
 
@@ -17,7 +28,7 @@ export default async function EvaluationsPage() {
     .select("id, title, test_type, subject")
     .eq("test_type", "subjective");
 
-  let rows: any[] = [];
+  let rows: EvaluationRow[] = [];
   let errorMessage = "";
 
   if (testsError) {
@@ -33,6 +44,8 @@ export default async function EvaluationsPage() {
         "id, test_id, student_id, answers, score, max_score, submitted_at, attempt_number, evaluation_status"
       )
       .in("test_id", testIds)
+      .eq("status", "submitted")
+      .not("submitted_at", "is", null)
       .order("submitted_at", { ascending: false })
       .limit(100);
 
@@ -55,7 +68,7 @@ export default async function EvaluationsPage() {
         errorMessage = profilesError.message;
       } else {
         // 4. Combine the records.
-        rows = attempts.map((attempt) => ({
+        rows = attempts.map((attempt): EvaluationRow => ({
           ...attempt,
           tests: tests.find((test) => test.id === attempt.test_id),
           profiles: profiles?.find(

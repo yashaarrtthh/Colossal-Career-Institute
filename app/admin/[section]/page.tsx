@@ -1,3 +1,4 @@
+
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { FileText } from "lucide-react";
@@ -21,21 +22,124 @@ const sections: Record<string, { title: string; table: string; columns: string[]
 function display(value: unknown) {
   if (value === null || value === undefined || value === "") return "—";
   if (typeof value === "boolean") return value ? "Yes" : "No";
-  if (typeof value === "string" && value.includes("T") && !Number.isNaN(Date.parse(value))) return new Date(value).toLocaleString("en-IN");
+  if (typeof value === "string" && value.includes("T") && !Number.isNaN(Date.parse(value))) {
+    return new Date(value).toLocaleString("en-IN");
+  }
   return String(value);
 }
 
-export default async function AdminSectionPage({ params }: { params: Promise<{ section: string }> }) {
+export default async function AdminSectionPage({
+  params,
+}: {
+  params: Promise<{ section: string }>;
+}) {
   const { section } = await params;
-  const config = sections[section]; if (!config) notFound();
+  const config = sections[section];
+
+  if (!config) notFound();
+
   const { supabase } = await requireAdmin();
-  const { data, error } = section === "settings" ? await supabase.from(config.table).select("*").order("updated_at", { ascending: false }).limit(100) : await supabase.from(config.table).select("*").order("created_at", { ascending: false }).limit(100);
-  const editableSections = ["courses", "faculty", "lectures", "materials", "tests", "announcements", "enrollments"];
+
+  const { data, error } =
+    section === "settings"
+      ? await supabase.from(config.table).select("*").order("updated_at", { ascending: false }).limit(100)
+      : await supabase.from(config.table).select("*").order("created_at", { ascending: false }).limit(100);
+
+  const editableSections = [
+    "courses",
+    "faculty",
+    "lectures",
+    "materials",
+    "tests",
+    "announcements",
+    "enrollments",
+  ];
+
   const tableName = section === "materials" ? "study_materials" : config.table;
-  return <><div className="portal-heading"><div><span className="eyebrow"><i />ADMINISTRATION</span><h1>{config.title}</h1><p>{config.description}</p></div></div>
-    {editableSections.includes(section) && <AdminRecordForm section={section} />}
-    <div className="portal-card"><div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", marginBottom: 15 }}><h2 style={{ margin: 0 }}>Latest records</h2><span className="portal-muted">{data?.length ?? 0} shown · max 100</span></div>
-      {error ? <p className="portal-alert">Could not load records. Check that the database schema has been applied and your admin role is set.</p> : data?.length ? <div style={{ overflowX: "auto" }}><table className="portal-table"><thead><tr>{config.columns.map((column) => <th key={column}>{column.replaceAll("_", " ")}</th>)}{["enquiries", "courses", "faculty", "lectures", "materials", "tests", "announcements", "doubts"].includes(section) && <th>Actions</th>}</tr></thead><tbody>{data.map((row: Record<string, unknown>, index: number) => <tr key={String(row.id || index)}>{config.columns.map((column) => <td key={column}>{display(row[column])}</td>)}{["enquiries", "courses", "faculty", "lectures", "materials", "tests", "announcements", "doubts"].includes(section) && <td><AdminRowActions table={tableName} id={String(row.id)} published={typeof row.published === "boolean" ? row.published : undefined} status={typeof row.status === "string" ? row.status : undefined} /></td>}</tr>)}</tbody></table></div> : <div className="portal-empty"><FileText size={29} /><h3>No records to display</h3><p>Once CCI adds {config.title.toLowerCase()}, they will appear here.</p></div>}
-    </div><p className="portal-muted" style={{ marginTop: 13, fontSize: 9 }}>This first release provides protected administration views. Create, edit, delete and bulk actions should be enabled only after the institute confirms the operating workflow and designated administrators.</p>
-  </>;
+
+  return (
+    <>
+      <div className="portal-heading">
+        <div>
+          <span className="eyebrow"><i />ADMINISTRATION</span>
+          <h1>{config.title}</h1>
+          <p>{config.description}</p>
+        </div>
+      </div>
+
+      {editableSections.includes(section) && (
+        <AdminRecordForm section={section} />
+      )}
+
+      <div className="portal-card">
+        <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", marginBottom: 15 }}>
+          <h2 style={{ margin: 0 }}>Latest records</h2>
+          <span className="portal-muted">{data?.length ?? 0} shown · max 100</span>
+        </div>
+
+        {error ? (
+          <p className="portal-alert">
+            Could not load records. Check that the database schema has been applied and your admin role is set.
+          </p>
+        ) : data?.length ? (
+          <div style={{ overflowX: "auto" }}>
+            <table className="portal-table">
+              <thead>
+                <tr>
+                  {config.columns.map((column) => (
+                    <th key={column}>{column.replaceAll("_", " ")}</th>
+                  ))}
+                  {["enquiries", "courses", "faculty", "lectures", "materials", "tests", "announcements", "doubts"].includes(section) && (
+                    <th>Actions</th>
+                  )}
+                </tr>
+              </thead>
+
+              <tbody>
+                {data.map((row: Record<string, unknown>, index: number) => (
+                  <tr key={String(row.id || index)}>
+                    {config.columns.map((column) => (
+                      <td key={column}>{display(row[column])}</td>
+                    ))}
+
+                    {["enquiries", "courses", "faculty", "lectures", "materials", "tests", "announcements", "doubts"].includes(section) && (
+                      <td>
+                        <AdminRowActions
+                          table={tableName}
+                          id={String(row.id)}
+                          published={typeof row.published === "boolean" ? row.published : undefined}
+                          status={typeof row.status === "string" ? row.status : undefined}
+                          test={section === "tests" ? {
+                            id: String(row.id),
+                            title: String(row.title || "Untitled test"),
+                            description: typeof row.description === "string" ? row.description : "",
+                            duration_minutes: Number(row.duration_minutes || 60),
+                            starts_at: typeof row.starts_at === "string" ? row.starts_at : null,
+                            ends_at: typeof row.ends_at === "string" ? row.ends_at : null,
+                            published: Boolean(row.published),
+                            test_type: row.test_type === "subjective" ? "subjective" : "objective",
+                            questions: Array.isArray(row.questions) ? row.questions : [],
+                          } : undefined}
+                        />
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="portal-empty">
+            <FileText size={29} />
+            <h3>No records to display</h3>
+            <p>Once CCI adds {config.title.toLowerCase()}, they will appear here.</p>
+          </div>
+        )}
+      </div>
+
+      <p className="portal-muted" style={{ marginTop: 13, fontSize: 9 }}>
+        Protected administration view.
+      </p>
+    </>
+  );
 }
